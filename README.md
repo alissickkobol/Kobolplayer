@@ -1,7 +1,7 @@
 <div align="center">
 <div align="center">
 
-<h1>KobolPlayer is a browser-based multi-media player player.</h1>
+<h1>KobolPlayer is a multi-media player player.</h1>
 
 <h2>Originally, I wanted a video player for my own videos, something I could open in my browser that i could mess around with. It started as a small project and somehow accumulated a LOT of features that probably didn't need to exist. 
   
@@ -21,7 +21,7 @@ Have fun :3
 </div>
 <h1>Local Media Playback</h1>
 <ul>
-  <li>Standalone browser-based audio and video player.</li>
+  <li>Standalone audio and video player.</li>
   <li>Local file playback without accounts, servers, or uploads.</li>
   <li>Drag-and-drop media importing.</li>
   <li>Import multiple files simultaneously.</li>
