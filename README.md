@@ -1,7 +1,7 @@
 <div align="center">
 <div align="center">
 
-<h1>KobolPlayer is a multi-media player player.</h1>
+<h1>KobolPlayer is a multi-media player.</h1>
 
 <h2>Originally, I wanted a video player for my own videos, something I could open in my browser that i could mess around with. It started as a small project and somehow accumulated a LOT of features that probably didn't need to exist. 
   
