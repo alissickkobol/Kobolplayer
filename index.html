@@ -308,6 +308,106 @@ label.field input[type=range]{display:block}
  #entranceOverlay{transition:opacity .18s ease-out!important}
 }
 </style>
+<style>
+/* Internal docking. Keep the original dark-purple theme and player controls. */
+#app.kp-docking:not(.immersive-fullscreen):not(:fullscreen) {
+  display:grid; position:relative;
+  grid-template-columns:minmax(0,1fr);
+  grid-template-rows:minmax(0,1fr) auto;
+  grid-template-areas:"workspace" "bar";
+  height:calc(100dvh - 16px); min-height:440px;
+}
+.kp-workspace {
+  grid-area:workspace; position:relative; min-width:0; min-height:0;
+  overflow:hidden; isolation:isolate;
+}
+.kp-workspace > #main,.kp-workspace > #side,.kp-workspace > .kp-group {
+  position:absolute; min-width:0; min-height:0;
+}
+.kp-workspace > #side { transform:none; border-left:1px solid var(--line); min-height:0 }
+.kp-workspace > #side.kp-home-hidden { display:none }
+#app.kp-docking #panels { max-height:none; padding-bottom:12px }
+#app.kp-docking:not(.immersive-fullscreen):not(:fullscreen) #bar { position:relative; bottom:auto }
+.kp-live-panel { min-width:0 }
+.kp-home-toolbar {
+  display:flex; align-items:center; justify-content:space-between;
+  gap:6px; margin:0 0 9px; padding:0 0 7px;
+  border-bottom:1px solid var(--line);
+}
+.kp-home-toolbar strong { flex:1; font-size:12px; color:var(--muted); cursor:grab; user-select:none; touch-action:none }
+.kp-actions { display:flex; align-items:center; gap:5px; flex-wrap:wrap; flex:none }
+.kp-actions button { min-height:24px; padding:3px 7px; font-size:10px; line-height:1.2 }
+#tabs button.kp-away-tab { color:var(--highlight); border-color:var(--line-strong) }
+.kp-group {
+  display:flex; flex-direction:column; overflow:hidden;
+  background:linear-gradient(150deg,#241b33,#151020 85%);
+  border:1px solid var(--line-strong); border-radius:9px;
+  box-shadow:0 5px 18px rgba(0,0,0,.25);
+}
+.kp-group.kp-floating { border-radius:11px; box-shadow:0 14px 38px rgba(0,0,0,.55) }
+.kp-group-header {
+  flex:none; display:flex; align-items:center; justify-content:space-between;
+  gap:7px; padding:5px 7px; min-height:32px; background:rgba(32,25,45,.92);
+  border-bottom:1px solid var(--line); cursor:grab; user-select:none; touch-action:none;
+}
+.kp-group-header strong { font-size:13px; color:var(--highlight); min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.kp-group-header button { cursor:pointer }
+.kp-group-header [data-dock-action="close"] { min-width:25px; font-size:15px; padding:0 5px; line-height:1 }
+.kp-group-tabs { flex:none; display:flex; flex-wrap:wrap; padding:4px; gap:4px; border-bottom:1px solid var(--line) }
+.kp-group-tabs button { font-size:11px; padding:3px 8px; min-height:24px }
+.kp-group-content { flex:1; min-height:0; overflow:auto; overscroll-behavior:contain; padding:10px 10px 15px }
+.kp-group-content .settingsGrid,.kp-group-content .paramGrid { min-width:0 }
+.kp-split-handle { position:absolute; touch-action:none; background:transparent }
+.kp-split-handle:hover,.kp-interacting .kp-split-handle { background:rgba(167,139,250,.22) }
+.kp-float-resize {
+  position:absolute; touch-action:none; cursor:nwse-resize;
+  background:linear-gradient(135deg,transparent 48%,var(--line-strong) 49%,var(--line-strong) 57%,transparent 58%,transparent 65%,var(--highlight) 66%,var(--highlight) 74%,transparent 75%);
+}
+.kp-interacting { user-select:none; -webkit-user-select:none }
+.kp-interacting .kp-drag-handle,.kp-interacting .kp-group-header { cursor:grabbing }
+.kp-snap-preview {
+  position:absolute; pointer-events:none; border:2px solid #b99bff;
+  border-radius:8px; background:rgba(167,139,250,.25);
+  box-shadow:inset 0 0 28px rgba(167,139,250,.20),0 0 14px rgba(167,139,250,.24);
+}
+.kp-snap-preview[data-edge="center"] { background:rgba(167,139,250,.34); border-style:dashed }
+/* Immersive video stays unobstructed unless the existing H panel toggle is
+   pinned. The normal split layout is retained for exiting fullscreen. */
+#app.kp-docking:fullscreen .kp-workspace,#app.kp-docking.immersive-fullscreen .kp-workspace { position:absolute; inset:0; }
+#app.kp-docking:fullscreen #main,#app.kp-docking.immersive-fullscreen #main {
+  position:absolute!important; inset:0!important; width:100%!important; height:100%!important;
+}
+#app.kp-docking:fullscreen #side,#app.kp-docking.immersive-fullscreen #side {
+  left:auto!important; right:0!important; top:0!important; height:100%!important;
+  width:min(370px,90vw)!important; z-index:120!important;
+}
+#app.kp-docking:fullscreen:not(.immersive-nav-visible) .kp-group,
+#app.kp-docking.immersive-fullscreen:not(.immersive-nav-visible) .kp-group,
+#app.kp-docking:fullscreen:not(.immersive-nav-visible) .kp-split-handle,
+#app.kp-docking.immersive-fullscreen:not(.immersive-nav-visible) .kp-split-handle,
+#app.kp-docking:fullscreen:not(.immersive-nav-visible) .kp-float-resize,
+#app.kp-docking.immersive-fullscreen:not(.immersive-nav-visible) .kp-float-resize { display:none }
+#app.kp-docking:fullscreen #side.kp-home-hidden,#app.kp-docking.immersive-fullscreen #side.kp-home-hidden { display:flex }
+@media(max-width:680px){
+  #app.kp-docking:not(.immersive-fullscreen):not(:fullscreen) #main{ min-height:0 }
+  .kp-home-toolbar { flex-wrap:wrap }
+  .kp-group-content { padding:6px }
+}
+
+/* The detached document retains the original theme. OS titlebar, window
+   movement, taskbar, minimize and maximize belong to the browser/OS. */
+.kp-desktop-body { margin:0; overflow:hidden }
+.kp-external-host { position:absolute; inset:0; width:100%; height:100%; overflow:hidden }
+.kp-external-host > .kp-group.kp-floating { border-radius:0; box-shadow:none; }
+.kp-os-detached .kp-group-header,.kp-os-detached .kp-drag-handle { cursor:default; touch-action:auto }
+.kp-popup-status {
+  position:absolute; z-index:20; inset:auto 8px 8px; padding:7px 10px;
+  border:1px solid var(--line-strong); border-radius:7px;
+  background:rgba(20,15,31,.96); box-shadow:0 3px 12px rgba(0,0,0,.3);
+  color:var(--text); font-size:12px; pointer-events:none;
+}
+
+</style>
 </head>
 <body class="entrance-active">
 <!-- Player shell: media stage, queue, and controls remain mounted behind the entrance overlay. -->
@@ -744,7 +844,7 @@ function parseMetadataInWorker(file){
 }
 
 /* Shared DOM, formatting, and media-type helpers */
-const $=id=>document.getElementById(id);
+const $=id=>document.getElementById(id)||window.kobolDockLookup?.(id)||null;
 const video=$('video'),view=$('view'),stage=$('stage'),stageWrap=$('stageWrap');
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1275,9 +1375,9 @@ function resetTrackInfo(){$('trackTitle').textContent='Nothing loaded';$('trackS
 
 function beginMediaImport(){mediaImportInProgress=true;$('dropZone').setAttribute('aria-busy','true');for(const id of ['openBtn','openMini','importPlaylist','relinkFolder'])$(id).disabled=true}
 function endMediaImport(){mediaImportInProgress=false;$('dropZone').removeAttribute('aria-busy');for(const id of ['openBtn','openMini','importPlaylist','relinkFolder'])$(id).disabled=false}
-function openFiles(){
+function openFiles(event){
  if(mediaImportInProgress)return;
- $('fileInput').click();
+ (window.kobolDockPickFile||((id)=>$(id).click()))('fileInput',event?.currentTarget);
 }
 
 /* Virtualized queue rendering and delegated row interaction */
@@ -2011,10 +2111,10 @@ function exportPlaylist() {
     type: 'application/vnd.apple.mpegurl;charset=utf-8'
   });
   const url = URL.createObjectURL(blob);
-  const anchor = document.createElement('a');
+  const anchor = $('queuePanel').ownerDocument.createElement('a');
   anchor.href = url;
   anchor.download = 'playlist.m3u8';
-  document.body.appendChild(anchor);
+  anchor.ownerDocument.body.appendChild(anchor);
   anchor.click();
   anchor.remove();
   // The download URL is independent from loaded media and survives Clear.
@@ -2060,11 +2160,11 @@ $('folderInput').onchange = event => {
   event.target.value = '';
   addFiles(files, true);
 };
-$('importPlaylist').onclick = () => {
-  if (!mediaImportInProgress) $('playlistInput').click();
+$('importPlaylist').onclick = event => {
+  if (!mediaImportInProgress) (window.kobolDockPickFile||((id)=>$(id).click()))('playlistInput',event.currentTarget);
 };
-$('relinkFolder').onclick = () => {
-  if (!mediaImportInProgress) $('folderInput').click();
+$('relinkFolder').onclick = event => {
+  if (!mediaImportInProgress) (window.kobolDockPickFile||((id)=>$(id).click()))('folderInput',event.currentTarget);
 };
 $('exportPlaylist').onclick = exportPlaylist;
 video.addEventListener('play',()=>{scheduleDrawLoop();if(audioCtx?.state==='suspended')audioCtx.resume().catch(e=>console.warn('Could not resume audio engine:',e))});video.addEventListener('pause',()=>{scheduleDrawLoop();clearTimeout(audioIdleTimer);audioIdleTimer=setTimeout(()=>{if(video.paused&&audioCtx?.state==='running')audioCtx.suspend().catch(e=>console.warn('Could not suspend audio engine:',e))},350)});
@@ -2148,14 +2248,22 @@ const VFX={
 };
 const visualPrograms=new Map();
 const shaderHead=`#version 300 es\nprecision highp float;in vec2 v;out vec4 o;uniform sampler2D u;uniform vec2 r,s;uniform float t,a,b,c_p,mir,fitMode,A[5];uniform vec3 flashA;\n#define S (r.y/720.)\nvec4 T(vec2 p){return texture(u,p);}\nvec4 B(vec2 p){if(any(lessThan(p,vec2(0.)))||any(greaterThan(p,vec2(1.))))return vec4(0.,0.,0.,1.);return T(p);}\nfloat N(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}\nfloat B2(vec2 p){p=floor(p);return fract(p.x/2.+p.y*p.y*.75);}\n${luminance}\n`;
-function compileProgram(fragment){if(!gl)throw Error('WebGL 2.0 is unavailable');const program=gl.createProgram();const vertexSource='#version 300 es\nout vec2 v;void main(){v=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(v*2.-1.,0.,1.);}';for(const[type,source]of [[gl.VERTEX_SHADER,vertexSource],[gl.FRAGMENT_SHADER,fragment]]){const shader=gl.createShader(type);gl.shaderSource(shader,source);gl.compileShader(shader);if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS)){const log=gl.getShaderInfoLog(shader);gl.deleteShader(shader);gl.deleteProgram(program);throw Error(log||'Shader compilation failed')}gl.attachShader(program,shader)}gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS)){const log=gl.getProgramInfoLog(program);gl.deleteProgram(program);throw Error(log||'Shader link failed')}program.loc={};for(const name of ['u','r','s','t','a','b','c_p','mir','fitMode','A','flashA'])program.loc[name]=gl.getUniformLocation(program,name);return program}
+function compileProgram(fragment){if(!gl)throw Error('WebGL 2.0 is unavailable');const program=gl.createProgram();const vertexSource='#version 300 es\nout vec2 v;void main(){v=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(v*2.-1.,0.,1.);}';for(const[type,source]of [[gl.VERTEX_SHADER,vertexSource],[gl.FRAGMENT_SHADER,fragment]]){const shader=gl.createShader(type);gl.shaderSource(shader,source);gl.compileShader(shader);if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS)){const log=gl.getShaderInfoLog(shader);gl.deleteShader(shader);gl.deleteProgram(program);throw Error(log||'Shader compilation failed')}gl.attachShader(program,shader);gl.deleteShader(shader)}gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS)){const log=gl.getProgramInfoLog(program);gl.deleteProgram(program);throw Error(log||'Shader link failed')}program.loc={};for(const name of ['u','r','s','t','a','b','c_p','mir','fitMode','A','flashA'])program.loc[name]=gl.getUniformLocation(program,name);return program}
 function wrapShader(body){return compileProgram(shaderHead+'void main(){'+body+'}')}
 function compileCustomShader(source){const clean=source.replace(/^\s*#version[^\n]*\n/gm,'').replace(/^\s*precision\s+\w+\s+float\s*;?\s*$/gm,'').replace(/^\s*uniform\s+(sampler2D|vec2|vec3|float)\s+(u|r|t|a|b|iResolution|iTime|iChannel0)\s*;?\s*$/gm,'');const head=shaderHead+'#define iResolution vec3(r,1.)\n#define iTime t\n#define iChannel0 u\n#define u_amount (a/100.)\n#define texture2D texture\n';const wrapper=/void\s+mainImage\s*\(/.test(clean)?'void main(){mainImage(o,v*r);o.a=1.;}':'void main(){o=effect(v);o.a=1.;}';return compileProgram(head+clean+'\n'+wrapper)}
 function getVisualPrograms(f){if(f.type==='custom'){if(!f.program)f.program=compileCustomShader(f.src);return[f.program]}if(visualPrograms.has(f.type))return visualPrograms.get(f.type);const body=VFX[f.type]?.body;if(!body)throw Error('Unknown visual effect: '+f.type);const programs=(Array.isArray(body)?body:[body]).map(wrapShader);visualPrograms.set(f.type,programs);return programs}
 function makeVisualFx(type,extra={}){const def=VFX[type];if(!def)return null;return{id:crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random()),type,on:true,params:Object.fromEntries(Object.entries(def.params).map(([k,p])=>[k,p.d])),...extra}}
 let gl=null,videoTexture=null,frameBuffers=[],baseProgram=null,bufferWidth=0,bufferHeight=0,videoDirty=true,lastVideoTime=-1,glUnavailable=false;
-try{gl=view.getContext('webgl2',{alpha:false,antialias:false,preserveDrawingBuffer:true});if(gl){const tex=()=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);return t};videoTexture=tex();frameBuffers=[0,1].map(()=>({texture:tex(),fb:gl.createFramebuffer()}));baseProgram=wrapShader(`float srcAR=s.y/s.x;float outAR=r.x/r.y;vec2 uv=v;if(fitMode<.5){if(outAR>srcAR){float span=srcAR/outAR;if(abs(v.x-.5)>span*.5){o=vec4(0.,0.,0.,1.);return;}uv.x=(v.x-.5)/span+.5;}else{float span=outAR/srcAR;if(abs(v.y-.5)>span*.5){o=vec4(0.,0.,0.,1.);return;}uv.y=(v.y-.5)/span+.5;}}else if(fitMode<1.5){if(outAR>srcAR)uv.x=(v.x-.5)*(srcAR/outAR)+.5;else uv.y=(v.y-.5)*(outAR/srcAR)+.5;}if(mir>.5)uv.x=1.-uv.x;vec3 x=B(uv).rgb*exp2(A[4]/100.)*A[0];x=(x-.5)*A[1]+.5;x=mix(vec3(L(x)),x,A[2]);x=pow(clamp(x,0.,1.),vec3(1./max(A[3],.01)));o=vec4(clamp(x,0.,1.),1.);`)}else{glUnavailable=true;view.hidden=true;video.style.cssText='position:absolute;inset:0;width:100%;height:100%;opacity:1;object-fit:contain;display:block'}}catch(e){glUnavailable=true;view.hidden=true;video.style.cssText='position:absolute;inset:0;width:100%;height:100%;opacity:1;object-fit:contain;display:block'}
-function getFrameSize(){const w=video.videoWidth||1,h=video.videoHeight||1,max=gl?Math.min(2560,gl.getParameter(gl.MAX_TEXTURE_SIZE)):1920,scale=Math.min(1,max/Math.max(w,h));return{width:Math.max(1,Math.round(w*scale)),height:Math.max(1,Math.round(h*scale))}}
+let maxVideoTextureSize=1920,frameSizeCache={sourceWidth:0,sourceHeight:0,width:1,height:1},videoUploadWidth=0,videoUploadHeight=0,lastUploadedTrack=null,lastUploadedSource='',lastUploadedMediaTime=NaN;
+const videoAdjustmentUniforms=new Float32Array(5);
+try{gl=view.getContext('webgl2',{alpha:false,antialias:false,preserveDrawingBuffer:true});if(gl){maxVideoTextureSize=Math.min(2560,gl.getParameter(gl.MAX_TEXTURE_SIZE));const tex=()=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);return t};videoTexture=tex();frameBuffers=[0,1].map(()=>({texture:tex(),fb:gl.createFramebuffer()}));baseProgram=wrapShader(`float srcAR=s.y/s.x;float outAR=r.x/r.y;vec2 uv=v;if(fitMode<.5){if(outAR>srcAR){float span=srcAR/outAR;if(abs(v.x-.5)>span*.5){o=vec4(0.,0.,0.,1.);return;}uv.x=(v.x-.5)/span+.5;}else{float span=outAR/srcAR;if(abs(v.y-.5)>span*.5){o=vec4(0.,0.,0.,1.);return;}uv.y=(v.y-.5)/span+.5;}}else if(fitMode<1.5){if(outAR>srcAR)uv.x=(v.x-.5)*(srcAR/outAR)+.5;else uv.y=(v.y-.5)*(outAR/srcAR)+.5;}if(mir>.5)uv.x=1.-uv.x;vec3 x=B(uv).rgb*exp2(A[4]/100.)*A[0];x=(x-.5)*A[1]+.5;x=mix(vec3(L(x)),x,A[2]);x=pow(clamp(x,0.,1.),vec3(1./max(A[3],.01)));o=vec4(clamp(x,0.,1.),1.);`)}else{glUnavailable=true;view.hidden=true;video.style.cssText='position:absolute;inset:0;width:100%;height:100%;opacity:1;object-fit:contain;display:block'}}catch(e){glUnavailable=true;view.hidden=true;video.style.cssText='position:absolute;inset:0;width:100%;height:100%;opacity:1;object-fit:contain;display:block'}
+function getFrameSize(){
+ const w=video.videoWidth||1,h=video.videoHeight||1;
+ if(frameSizeCache.sourceWidth===w&&frameSizeCache.sourceHeight===h)return frameSizeCache;
+ const scale=Math.min(1,maxVideoTextureSize/Math.max(w,h));
+ frameSizeCache={sourceWidth:w,sourceHeight:h,width:Math.max(1,Math.round(w*scale)),height:Math.max(1,Math.round(h*scale))};
+ return frameSizeCache;
+}
 function ensureFrameBuffers(w,h){if(w===bufferWidth&&h===bufferHeight)return;bufferWidth=w;bufferHeight=h;view.width=w;view.height=h;for(const item of frameBuffers){gl.bindTexture(gl.TEXTURE_2D,item.texture);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);gl.bindFramebuffer(gl.FRAMEBUFFER,item.fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,item.texture,0);if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error('The video effect framebuffer is not supported at this size.')}gl.bindFramebuffer(gl.FRAMEBUFFER,null)}
 function hexRgb(hex){const h=String(hex||'#ffffff').replace('#','');const n=parseInt(h.length===3?h.split('').map(x=>x+x).join(''):h,16)||0xffffff;return[(n>>16&255)/255,(n>>8&255)/255,(n&255)/255]}
 function collectVideoPasses(){
@@ -2189,10 +2297,12 @@ function setVideoPassUniforms(pass,index,now,width,height,fitMode){
  if(loc.flashA)gl.uniform3fv(loc.flashA,hexRgb(pass.colors?.color||'#ffffff'));
  if(index===0){
   gl.uniform1f(loc.mir,mirrored?1:0);
-  gl.uniform1fv(loc.A,[
-   adjustments.brightness/100,adjustments.contrast/100,
-   adjustments.saturation/100,adjustments.gamma/100,adjustments.exposure
-  ]);
+  videoAdjustmentUniforms[0]=adjustments.brightness/100;
+  videoAdjustmentUniforms[1]=adjustments.contrast/100;
+  videoAdjustmentUniforms[2]=adjustments.saturation/100;
+  videoAdjustmentUniforms[3]=adjustments.gamma/100;
+  videoAdjustmentUniforms[4]=adjustments.exposure;
+  gl.uniform1fv(loc.A,videoAdjustmentUniforms);
  }
 }
 function renderVideoFrame(now){
@@ -2203,7 +2313,18 @@ function renderVideoFrame(now){
   gl.activeTexture(gl.TEXTURE0);
   gl.bindTexture(gl.TEXTURE_2D,videoTexture);
   gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
-  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,video);
+  const sourceWidth=video.videoWidth,sourceHeight=video.videoHeight;
+  const source=video.currentSrc||video.src||'',mediaTime=video.currentTime;
+  const resized=sourceWidth!==videoUploadWidth||sourceHeight!==videoUploadHeight;
+  if(resized||queue.current!==lastUploadedTrack||source!==lastUploadedSource||mediaTime!==lastUploadedMediaTime){
+   if(resized){
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,video);
+    videoUploadWidth=sourceWidth;videoUploadHeight=sourceHeight;
+   }else{
+    gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,video);
+   }
+   lastUploadedTrack=queue.current;lastUploadedSource=source;lastUploadedMediaTime=mediaTime;
+  }
   const passes=collectVideoPasses();
   const fitMode=$('fit').value==='contain'?0:$('fit').value==='cover'?1:2;
   gl.viewport(0,0,width,height);
@@ -2457,7 +2578,7 @@ $('saveVfxPreset').onclick=async()=>{
  try{
   const requestedName=$('vfxPresetName').value.trim();if(!requestedName)throw Error('Enter a name for the VFX preset.');
   const presets=await getVfxPresets(),existing=presets.find(preset=>preset.name.toLocaleLowerCase()===requestedName.toLocaleLowerCase());
-  if(existing&&!window.confirm(`A VFX preset named "${existing.name}" already exists. Overwrite it?`))return;
+  if(existing&&!($("visualPanel").ownerDocument.defaultView||window).confirm(`A VFX preset named "${existing.name}" already exists. Overwrite it?`))return;
   const preset={name:existing?.name||requestedName,...captureVisualConfig(),updatedAt:Date.now()};
   await writeVfxPreset(preset);$('vfxPresetName').value=preset.name;await refreshVfxPresetList(preset.name);say('VFX preset saved: '+preset.name);
  }catch(error){say('Could not save VFX preset: '+error.message)}
@@ -2472,7 +2593,7 @@ $('loadVfxPreset').onclick=async()=>{
 $('deleteVfxPreset').onclick=async()=>{
  try{
   const name=$('vfxPresetSelect').value;if(!name)throw Error('Select a VFX preset to delete.');
-  if(!window.confirm(`Delete the VFX preset "${name}"?`))return;
+  if(!($("visualPanel").ownerDocument.defaultView||window).confirm(`Delete the VFX preset "${name}"?`))return;
   await writeVfxPreset({name},true);await refreshVfxPresetList();say('VFX preset deleted: '+name);
  }catch(error){say('Could not delete VFX preset: '+error.message)}
 };
@@ -2762,7 +2883,7 @@ $('saveAudioFxPreset').onclick=async()=>{
  try{
   const requestedName=$('audioFxPresetName').value.trim();if(!requestedName)throw Error('Enter a name for the Audio FX preset.');
   const presets=await getAudioFxPresets(),existing=presets.find(preset=>preset.name.toLocaleLowerCase()===requestedName.toLocaleLowerCase());
-  if(existing&&!window.confirm(`An Audio FX preset named "${existing.name}" already exists. Overwrite it?`))return;
+  if(existing&&!($("audioFxPanel").ownerDocument.defaultView||window).confirm(`An Audio FX preset named "${existing.name}" already exists. Overwrite it?`))return;
   const preset={name:existing?.name||requestedName,...captureAudioFxConfig(),updatedAt:Date.now()};
   await writeAudioFxPreset(preset);$('audioFxPresetName').value=preset.name;await refreshAudioFxPresetList(preset.name);say('Audio FX preset saved: '+preset.name);
  }catch(error){say('Could not save Audio FX preset: '+error.message)}
@@ -2777,7 +2898,7 @@ $('loadAudioFxPreset').onclick=async()=>{
 $('deleteAudioFxPreset').onclick=async()=>{
  try{
   const name=$('audioFxPresetSelect').value;if(!name)throw Error('Select an Audio FX preset to delete.');
-  if(!window.confirm(`Delete the Audio FX preset "${name}"?`))return;
+  if(!($("audioFxPanel").ownerDocument.defaultView||window).confirm(`Delete the Audio FX preset "${name}"?`))return;
   await writeAudioFxPreset({name},true);await refreshAudioFxPresetList();say('Audio FX preset deleted: '+name);
  }catch(error){say('Could not delete Audio FX preset: '+error.message)}
 };
@@ -2785,12 +2906,12 @@ $('exportAudioFxPreset').onclick=()=>{
  try{
   const name=$('audioFxPresetName').value.trim()||$('audioFxPresetSelect').value||'Audio FX preset';
   const preset={app:'KobolPlayer',version:1,name,...captureAudioFxConfig()};
-  const blob=new Blob([JSON.stringify(preset,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),anchor=document.createElement('a');
-  anchor.href=url;anchor.download=`kobolplayer-audio-fx-${name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'preset'}.json`;document.body.appendChild(anchor);anchor.click();anchor.remove();
+  const blob=new Blob([JSON.stringify(preset,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),anchor=$('audioFxPanel').ownerDocument.createElement('a');
+  anchor.href=url;anchor.download=`kobolplayer-audio-fx-${name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'preset'}.json`;anchor.ownerDocument.body.appendChild(anchor);anchor.click();anchor.remove();
   setTimeout(()=>URL.revokeObjectURL(url),1000);say('Audio FX preset exported: '+name);
  }catch(error){say('Could not export Audio FX preset: '+error.message)}
 };
-$('importAudioFxPreset').onclick=()=>$('audioFxPresetInput').click();
+$('importAudioFxPreset').onclick=event=>(window.kobolDockPickFile||((id)=>$(id).click()))('audioFxPresetInput',event.currentTarget);
 $('audioFxPresetInput').onchange=async event=>{
  const file=event.target.files?.[0];if(!file)return;
  try{
@@ -2856,16 +2977,26 @@ async function toggleVideoFullscreen(){
  $('fullscreenBtn').title=immersiveFullscreen?'Exit video fullscreen (F)':'Video fullscreen (F)';
  if(!immersiveFullscreen){stage.style.width='';stage.style.height='';applyCanvasGeometry()}
 }
+// Fullscreen controls are mouse-activated only in the bottom fifth of the
+// viewport. Explicit keyboard actions and entering fullscreen still reveal them.
+const FULLSCREEN_HOTBAR_ZONE=0.8;
+let latestFullscreenPointerY=0;
+function inFullscreenHotbarZone(y){return Number.isFinite(y)&&y>=window.innerHeight*FULLSCREEN_HOTBAR_ZONE;}
+function revealFullscreenHotbarAt(y){
+ if(!inFullscreenHotbarZone(y))return;
+ if(immersiveFullscreen)revealImmersiveControls();
+ else if(document.fullscreenElement===$('app'))revealHotbar();
+}
 document.addEventListener('mousemove',e=>{
+ latestFullscreenPointerY=e.clientY;
  if(immersiveMoveQueued)return;
  immersiveMoveQueued=true;
  requestAnimationFrame(()=>{
   immersiveMoveQueued=false;
-  if(immersiveFullscreen)revealImmersiveControls();
-  else revealHotbar();
+  revealFullscreenHotbarAt(latestFullscreenPointerY);
  });
 },{passive:true});
-document.addEventListener('pointerdown',()=>{if(immersiveFullscreen)revealImmersiveControls();else revealHotbar()},{passive:true});
+document.addEventListener('pointerdown',e=>revealFullscreenHotbarAt(e.clientY),{passive:true});
 document.addEventListener('fullscreenchange',()=>{
  const active=document.fullscreenElement===$('app');
  const wasVideoFullscreen=videoFullscreen;
@@ -3067,7 +3198,7 @@ function addLayerFiles(files){
  }
  renderLayers();
 }
-$('addLayerBtn').onclick=()=>$('layerInput').click();$('layerInput').onchange=e=>{addLayerFiles(e.target.files);e.target.value=''};
+$('addLayerBtn').onclick=event=>(window.kobolDockPickFile||((id)=>$(id).click()))('layerInput',event.currentTarget);$('layerInput').onchange=e=>{addLayerFiles(e.target.files);e.target.value=''};
 /* --------------------------- Video rendering animation loop --------------------------- */
 let drawLoopActive=false,drawLoopHandle=0;
 function scheduleDrawLoop(){if(drawLoopActive)return;drawLoopActive=true;drawLoopHandle=requestAnimationFrame(drawLoop)}
@@ -3082,7 +3213,7 @@ function drawLoop(now){
 }
 
 /* --------------------------- Remaining control wiring and startup --------------------------- */
-$('tabs').addEventListener('click',e=>{const button=e.target.closest('[data-tab]');if(!button)return;for(const b of $('tabs').querySelectorAll('button')){const selected=b===button;b.classList.toggle('on',selected);b.setAttribute('aria-selected',String(selected))}for(const panel of document.querySelectorAll('.tabPanel'))panel.classList.toggle('active',panel.id===button.dataset.tab);});
+$('tabs').addEventListener('click',e=>{const button=e.target.closest('[data-tab]');if(!button)return;if(window.kobolDockSelect){window.kobolDockSelect(button.dataset.tab);return;}for(const b of $('tabs').querySelectorAll('button')){const selected=b===button;b.classList.toggle('on',selected);b.setAttribute('aria-selected',String(selected))}for(const panel of document.querySelectorAll('.tabPanel'))panel.classList.toggle('active',panel.id===button.dataset.tab);});
 $('tabs').addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;const buttons=[...$('tabs').querySelectorAll('[data-tab]')],i=buttons.indexOf(document.activeElement);if(i<0)return;e.preventDefault();let next=i;if(e.key==='ArrowLeft')next=(i-1+buttons.length)%buttons.length;if(e.key==='ArrowRight')next=(i+1)%buttons.length;if(e.key==='Home')next=0;if(e.key==='End')next=buttons.length-1;buttons[next].focus();buttons[next].click()});
 $('sideBtn').onclick=()=>{
  if(immersiveFullscreen||videoFullscreen){
@@ -3096,7 +3227,7 @@ $('sideBtn').onclick=()=>{
 $('openMini').onclick=openFiles;
 $('queueSort').addEventListener('change',()=>{queueSortState.keyRevision++;renderQueue();});
 $('queueSortDirection').addEventListener('change',()=>{queueSortState.keyRevision++;renderQueue();});
-document.addEventListener('input',e=>{
+$('immersiveTimeout').addEventListener('input',e=>{
  if(e.target.id==='immersiveTimeout')$('immersiveTimeoutOut').textContent=Number(e.target.value).toFixed(1)+' sec';
 });
 function refreshTime(){
@@ -3228,7 +3359,7 @@ $('acknowledgmentCheckbox').addEventListener('change',event=>{
 $('continueButton').addEventListener('click',()=>{
  if(!entranceActive||entranceTransitionStarted||!$('acknowledgmentCheckbox').checked)return;
  entranceTransitionStarted=true;
- if(document.documentElement.requestFullscreen){
+ if(!window.kobolDockSelect && document.documentElement.requestFullscreen){
   document.documentElement.requestFullscreen().catch(error=>console.info('Automatic fullscreen was not granted by the browser:',error));
  }
  transitionEntrance(finishEntrance,true);
@@ -3259,7 +3390,7 @@ document.addEventListener('keydown',e=>{
  else if(key==='h'&&!e.repeat&&!textEntry)$('sideBtn').click();
  else if(key==='s')setShuffle(!queue.shuffle);else if(key==='r')cycleRepeat();
  else if(key===',')stepFrame(-1);else if(key==='.')stepFrame(1);
- else if(key==='?')say('Shortcuts: Ctrl+O open · Ctrl+Shift+D diagnostics · Space play/pause · ←/→ seek · N/P next/previous · S shuffle · R repeat · M mute · F video fullscreen · Esc exit · H panel · 1–6 sections');
+ else if(key==='?')say('Shortcuts: Ctrl+O open · Ctrl+Shift+D diagnostics · Space play/pause · ←/→ seek · N/P next/previous · S shuffle · R repeat · M mute · F video fullscreen · Esc exit · H panel · 1 Queue · 2 Video · 3 Visual FX · 4 Audio FX · 5 Audio');
  else if(/^[1-6]$/.test(key)){const tabs=[...$('tabs').querySelectorAll('[data-tab]')];tabs[Number(key)-1]?.click()}
 });
 window.addEventListener('beforeunload',()=>{
@@ -3282,6 +3413,822 @@ $('fit').value='fill';$('fitMini').value='fill';$('fit').dispatchEvent(new Event
 renderQueue();drawVisualFx();drawAudioFx();initDisplayValues();
 
 applyCanvasGeometry();scheduleDrawLoop();
+</script>
+<script>
+// Pure layout model: split trees, tab groups, floating clusters and snapping.
+// No DOM, timers or media dependencies. Shared by the UI and regression tests.
+((global, factory) => {
+  const api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else global.KobolDockModel = api;
+})(typeof globalThis === 'object' ? globalThis : this, () => {
+  'use strict';
+  const PANELS = ['queuePanel', 'videoPanel', 'visualPanel', 'audioFxPanel', 'audioPanel'];
+  const HOME = 'home', MAIN = 'main';
+  const GAP = 5, SNAP = 28;
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const group = id => ({ type:'group', id });
+  const main = () => ({ type:'main', id:MAIN });
+  const split = (axis, first, second, ratio=.5) => ({ type:'split', axis, first, second, ratio });
+  const clone = value => JSON.parse(JSON.stringify(value));
+
+  function reset() {
+    return {
+      version:1, next:1,
+      groups:{ [HOME]:{ tabs:[...PANELS], active:PANELS[0], hint:null } },
+      root:split('x', main(), group(HOME), .70), floats:[]
+    };
+  }
+  function find(tree, id) {
+    if (!tree) return null;
+    return tree.type === 'split' ? find(tree.first,id) || find(tree.second,id) : tree.id === id ? tree : null;
+  }
+  function leaves(tree, out=[]) {
+    if (!tree) return out;
+    if (tree.type==='split') { leaves(tree.first,out); leaves(tree.second,out); }
+    else out.push(tree.id);
+    return out;
+  }
+  function replace(tree,id,replacement) {
+    if (!tree) return null;
+    if (tree.type!=='split') return tree.id===id ? replacement : tree;
+    const first=replace(tree.first,id,replacement), second=replace(tree.second,id,replacement);
+    if (!first) return second;
+    if (!second) return first;
+    return { ...tree, first, second };
+  }
+  function container(state,id) {
+    if (find(state.root,id)) return { tree:state.root, floating:null };
+    const floating=state.floats.find(item=>find(item.tree,id));
+    return floating ? {tree:floating.tree, floating} : null;
+  }
+  function setTree(state,where,tree) {
+    if (!where.floating) state.root=tree;
+    else if (tree) where.floating.tree=tree;
+    else state.floats=state.floats.filter(item=>item!==where.floating);
+  }
+  function findPanel(state,panel) {
+    return Object.keys(state.groups).find(id=>state.groups[id].tabs.includes(panel)) || null;
+  }
+  function normalizeGroup(state,id) {
+    const g=state.groups[id];
+    if (!g.tabs.includes(g.active)) g.active=g.tabs[0]||null;
+    if (!g.tabs.length && id!==HOME) {
+      const where=container(state,id);
+      if(where)setTree(state,where,replace(where.tree,id,null));
+      delete state.groups[id];
+    }
+  }
+  function newGroup(state,tabs,hint=null) {
+    const id='g'+state.next++;
+    state.groups[id]={tabs:[...tabs],active:tabs[0]||null,hint};
+    return id;
+  }
+  function newFloat(state,tree,rect) {
+    const item={id:'f'+state.next++,tree,rect:{...rect}};
+    state.floats.push(item);
+    return item;
+  }
+  function dockHint(tree,id) {
+    if (!tree||tree.type!=='split') return null;
+    if (tree.first.id===id) return {target:leaves(tree.second)[0],edge:tree.axis==='x'?'left':'top',ratio:tree.ratio};
+    if (tree.second.id===id) return {target:leaves(tree.first)[0],edge:tree.axis==='x'?'right':'bottom',ratio:1-tree.ratio};
+    return dockHint(tree.first,id)||dockHint(tree.second,id);
+  }
+  function detachPanel(state,panel,rect) {
+    const from=findPanel(state,panel);
+    if(!from)return null;
+    const old=state.groups[from];
+    const hint=from===HOME ? {target:HOME,edge:'center',ratio:.33} : old.hint;
+    old.tabs=old.tabs.filter(id=>id!==panel);
+    normalizeGroup(state,from);
+    const id=newGroup(state,[panel],hint);
+    return {id,floating:newFloat(state,group(id),rect)};
+  }
+  function detachGroup(state,id,rect) {
+    if (id===HOME||id===MAIN||!state.groups[id]) return null;
+    const where=container(state,id);
+    if(!where)return null;
+    if(where.floating && where.floating.tree.id===id) return {id,floating:where.floating};
+    if(!where.floating)state.groups[id].hint=dockHint(where.tree,id);
+    setTree(state,where,replace(where.tree,id,null));
+    return {id,floating:newFloat(state,group(id),rect)};
+  }
+  function detachBoth(state,rect) {
+    const ids=['visualPanel','audioFxPanel'].map(panel=>{
+      const from=findPanel(state,panel);
+      const old=state.groups[from];
+      old.tabs=old.tabs.filter(tab=>tab!==panel);
+      normalizeGroup(state,from);
+      return newGroup(state,[panel],{target:HOME,edge:'center',ratio:.33});
+    });
+    return newFloat(state,split('x',group(ids[0]),group(ids[1])),rect);
+  }
+  function raise(state,floating) {
+    const i=state.floats.indexOf(floating);
+    if(i>=0&&i!==state.floats.length-1){state.floats.splice(i,1);state.floats.push(floating);}
+  }
+  function attach(state,id,target,edge,ratio=.33) {
+    if(id===target || !state.groups[id] || id===HOME)return false;
+    const from=container(state,id);
+    const to=target==='root'?{tree:state.root,floating:null}:container(state,target);
+    if(!from||!to||from.floating&&from.floating===to.floating)return false;
+    if(edge==='center'&&(!state.groups[target]||target===id))return false;
+    if(edge!=='center'&&!['left','right','top','bottom'].includes(edge))return false;
+    // Remove first, then resolve the target again (the source tree can collapse).
+    setTree(state,from,replace(from.tree,id,null));
+    if(edge==='center'){
+      const source=state.groups[id], dest=state.groups[target];
+      dest.tabs.push(...source.tabs);
+      dest.active=source.active||source.tabs[0];
+      delete state.groups[id];
+      return true;
+    }
+    const dest=target==='root'?{tree:state.root,floating:null}:container(state,target);
+    if(!dest)return false;
+    const node=target==='root'?dest.tree:find(dest.tree,target);
+    const leading=edge==='left'||edge==='top', axis=edge==='left'||edge==='right'?'x':'y';
+    const r=clamp(ratio,.18,.62);
+    const joined=leading?split(axis,group(id),node,r):split(axis,node,group(id),1-r);
+    setTree(state,dest,target==='root'?joined:replace(dest.tree,target,joined));
+    if(!dest.floating)state.groups[id].hint={target,edge,ratio:r};
+    return true;
+  }
+  function dock(state,id) {
+    const hint=state.groups[id]?.hint;
+    if(hint && hint.target!==id && (hint.target==='root'||find(state.root,hint.target))
+       && attach(state,id,hint.target,hint.edge,hint.ratio))return true;
+    return attach(state,id,HOME,'center');
+  }
+  function returnHome(state,id) {
+    return attach(state,id,HOME,'center');
+  }
+  function select(state,panel) {
+    const id=findPanel(state,panel);
+    if(id)state.groups[id].active=panel;
+    return id;
+  }
+  function rect(x,y,w,h){return{x,y,w:Math.max(0,w),h:Math.max(0,h)};}
+  function fitRect(r,bounds) {
+    const w=clamp(Number(r.w)||380,Math.min(260,bounds.w),bounds.w);
+    const h=clamp(Number(r.h)||450,Math.min(180,bounds.h),bounds.h);
+    return rect(clamp(Number(r.x)||0,0,Math.max(0,bounds.w-w)),
+      clamp(Number(r.y)||0,0,Math.max(0,bounds.h-h)),w,h);
+  }
+  function geometry(tree,area,hidden=null,out={leaves:[],splits:[]},path='') {
+    if(!tree)return out;
+    if(tree.type!=='split'){
+      if(tree.id!==hidden)out.leaves.push({id:tree.id,rect:area});
+      return out;
+    }
+    if(hidden){
+      const a=leaves(tree.first),b=leaves(tree.second);
+      if(a.length===1&&a[0]===hidden)return geometry(tree.second,area,hidden,out,path+'1');
+      if(b.length===1&&b[0]===hidden)return geometry(tree.first,area,hidden,out,path+'0');
+    }
+    const x=tree.axis==='x', total=Math.max(0,(x?area.w:area.h)-GAP);
+    const min=Math.min(x?145:92,total*.30);
+    const size=clamp(total*tree.ratio,min,Math.max(min,total-min));
+    const first=x?rect(area.x,area.y,size,area.h):rect(area.x,area.y,area.w,size);
+    const second=x?rect(area.x+size+GAP,area.y,total-size,area.h):rect(area.x,area.y+size+GAP,area.w,total-size);
+    const handle=x?rect(area.x+size,area.y,GAP,area.h):rect(area.x,area.y+size,area.w,GAP);
+    out.splits.push({node:tree,rect:handle,area,path});
+    geometry(tree.first,first,hidden,out,path+'0');
+    geometry(tree.second,second,hidden,out,path+'1');
+    return out;
+  }
+  function edgeAt(point,r,threshold=SNAP) {
+    const x=point.x-r.x,y=point.y-r.y;
+    if(x<-threshold||x>r.w+threshold||y<-threshold||y>r.h+threshold)return null;
+    const distances=[['left',Math.abs(x)],['right',Math.abs(r.w-x)],['top',Math.abs(y)],['bottom',Math.abs(r.h-y)]];
+    distances.sort((a,b)=>a[1]-b[1]);
+    return distances[0][1]<=Math.min(threshold,Math.max(12,Math.min(r.w,r.h)*.20))?distances[0][0]:null;
+  }
+  function previewRect(r,edge,ratio=.33) {
+    if(edge==='center')return rect(r.x+r.w*.10,r.y+r.h*.10,r.w*.80,r.h*.80);
+    if(edge==='left')return rect(r.x,r.y,r.w*ratio,r.h);
+    if(edge==='right')return rect(r.x+r.w*(1-ratio),r.y,r.w*ratio,r.h);
+    if(edge==='top')return rect(r.x,r.y,r.w,r.h*ratio);
+    return rect(r.x,r.y+r.h*(1-ratio),r.w,r.h*ratio);
+  }
+  function snap(point,area,targets,alt=false,moving=null) {
+    if(alt)return null;
+    const rootEdge=edgeAt(point,area);
+    if(rootEdge)return{target:'root',edge:rootEdge,preview:previewRect(area,rootEdge)};
+    // Targets are supplied in front-to-back paint order. Prefer inner edges
+    // over center tabbing, and never tab into the video canvas.
+    for(const {id,rect:r} of targets){
+      const edge=edgeAt(point,r);
+      if(edge)return{target:id,edge,preview:previewRect(r,edge)};
+      if(id!==MAIN&&point.x>=r.x&&point.x<=r.x+r.w&&point.y>=r.y&&point.y<=r.y+r.h)
+        return{target:id,edge:'center',preview:previewRect(r,'center')};
+    }
+    // Also magnetize physical panel edges, so a drag handle need not be
+    // directly over the seam. Only consider edges with meaningful overlap.
+    if(moving){
+      const options=[];
+      const gap=(a,b)=>Math.abs(a-b);
+      const overlap=(a,b,c,d)=>Math.min(b,d)-Math.max(a,c);
+      for(const edge of ['left','right','top','bottom']){
+        const distance=edge==='left'?gap(moving.x,area.x):edge==='right'?gap(moving.x+moving.w,area.x+area.w)
+          :edge==='top'?gap(moving.y,area.y):gap(moving.y+moving.h,area.y+area.h);
+        if(distance<=SNAP)options.push({target:'root',edge,distance,r:area});
+      }
+      for(const {id,rect:r} of targets){
+        const vertical=overlap(moving.y,moving.y+moving.h,r.y,r.y+r.h);
+        const horizontal=overlap(moving.x,moving.x+moving.w,r.x,r.x+r.w);
+        for(const [edge,distance,span] of [
+          ['left',gap(moving.x+moving.w,r.x),vertical],
+          ['right',gap(moving.x,r.x+r.w),vertical],
+          ['top',gap(moving.y+moving.h,r.y),horizontal],
+          ['bottom',gap(moving.y,r.y+r.h),horizontal]
+        ])if(span>=Math.min(SNAP,Math.min(moving.w,moving.h)*.3)&&distance<=SNAP)options.push({target:id,edge,distance,r});
+      }
+      options.sort((a,b)=>a.distance-b.distance);
+      if(options.length){const {target,edge,r}=options[0];return{target,edge,preview:previewRect(r,edge)};}
+    }
+    return null;
+  }
+
+  function validate(value,bounds) {
+    // Treat saved JSON as untrusted: known panels exactly once, no cycles,
+    // bounded trees/groups, finite geometry and validated split ratios.
+    if(!value||value.version!==1||!value.groups||!Array.isArray(value.floats)||value.floats.length>5)return null;
+    const seenPanels=new Set(),seenGroups=new Set(),floatIds=new Set();
+    const entries=Object.entries(value.groups);
+    if(entries.length>6||!value.groups[HOME])return null;
+    const groups={};
+    for(const [id,g] of entries){
+      if(id!==HOME&&!/^g[1-9]\d{0,7}$/.test(id))return null;
+      if(!g||!Array.isArray(g.tabs)||g.tabs.length>5||(!g.tabs.length&&id!==HOME))return null;
+      for(const panel of g.tabs){if(!PANELS.includes(panel)||seenPanels.has(panel))return null;seenPanels.add(panel);}
+      if(g.tabs.length&&!g.tabs.includes(g.active))return null;
+      const h=g.hint;
+      const hint=h&&typeof h.target==='string'&&(h.target==='root'||h.target===MAIN||h.target===HOME||/^g[1-9]\d{0,7}$/.test(h.target))&&['left','right','top','bottom','center'].includes(h.edge)
+        ?{target:h.target,edge:h.edge,ratio:Number.isFinite(h.ratio)?clamp(h.ratio,.18,.62):.33}:null;
+      groups[id]={tabs:[...g.tabs],active:g.tabs.length?g.active:null,hint};
+    }
+    if(seenPanels.size!==PANELS.length)return null;
+    let mainCount=0;
+    function tree(node,floating,depth=0){
+      if(!node||depth>12)return null;
+      if(node.type==='main'&&node.id===MAIN&&!floating){mainCount++;return main();}
+      if(node.type==='group'&&Object.hasOwn(groups,node.id)&&!seenGroups.has(node.id)&&!(floating&&node.id===HOME)){
+        seenGroups.add(node.id);return group(node.id);
+      }
+      if(node.type==='split'&&['x','y'].includes(node.axis)&&Number.isFinite(node.ratio)&&node.ratio>=.05&&node.ratio<=.95){
+        const a=tree(node.first,floating,depth+1),b=tree(node.second,floating,depth+1);
+        return a&&b?split(node.axis,a,b,node.ratio):null;
+      }
+      return null;
+    }
+    const root=tree(value.root,false);
+    if(!root||mainCount!==1||!seenGroups.has(HOME))return null;
+    const floats=[];
+    for(const f of value.floats){
+      if(!f||!/^f[1-9]\d{0,7}$/.test(f.id)||floatIds.has(f.id)||!f.rect||!['x','y','w','h'].every(k=>Number.isFinite(f.rect[k])))return null;
+      const t=tree(f.tree,true);if(!t)return null;
+      floatIds.add(f.id);floats.push({id:f.id,tree:t,rect:fitRect(f.rect,bounds)});
+    }
+    if(seenGroups.size!==entries.length)return null;
+    const next=Math.max(0,...Object.keys(groups).filter(id=>id!==HOME).map(id=>+id.slice(1)),...floats.map(f=>+f.id.slice(1)))+1;
+    return{version:1,next,groups,root,floats};
+  }
+
+  return { PANELS,HOME,MAIN,GAP,reset,clone,find,leaves,container,findPanel,detachPanel,detachGroup,detachBoth,raise,attach,dock,returnHome,select,geometry,fitRect,rect,snap,validate };
+});
+
+</script>
+<script>
+// DOM adapter for the pure dock-model.js layout engine. All five original
+// control subtrees are adopted into desktop popouts only on explicit request;
+// the media stage and engine always stay in the original document.
+(() => {
+  'use strict';
+  const M = window.KobolDockModel;
+  const app = $('app'), side = $('side'), main = $('main'), tabs = $('tabs'), panelBody = $('panels');
+  if (!M || !app || !side || !main || !tabs || !panelBody) return;
+  const TITLES = {
+    queuePanel:'Queue', videoPanel:'Video', visualPanel:'Visual FX',
+    audioFxPanel:'Audio FX', audioPanel:'Audio'
+  };
+  const original = new Map(M.PANELS.map(id=>[id,$(id)]));
+  if ([...original.values()].some(node=>!node)) return;
+  const nativeTabs = new Map([...tabs.querySelectorAll('[data-tab]')].map(tab=>[tab.dataset.tab,tab]));
+  const workspace = make('div','kp-workspace');
+  workspace.id='kpWorkspace';
+  main.before(workspace);
+  workspace.appendChild(main);
+  workspace.appendChild(side);
+  app.classList.add('kp-docking');
+  const preview=make('div','kp-snap-preview');
+  preview.hidden=true;
+  preview.setAttribute('aria-hidden','true');
+  workspace.appendChild(preview);
+  const popouts=new Map();
+  const fileInputs=new Map(['layerInput','fileInput','folderInput','playlistInput','audioFxPresetInput']
+    .map(id=>[id,$(id)]).filter(([,node])=>node));
+  // Original code resolves controls by ID. Keep one authoritative live node
+  // even when it belongs to another document, without cloning event handlers.
+  window.kobolDockLookup=id=>{
+    if(fileInputs.has(id))return fileInputs.get(id);
+    for(const pane of original.values()){
+      if(pane.id===id)return pane;
+      const node=pane.querySelector('#'+CSS.escape(id));if(node)return node;
+    }
+    return null;
+  };
+  window.kobolDockPickFile=(id,control)=>{
+    const input=fileInputs.get(id);if(!input)return;
+    const doc=control?.ownerDocument||document;
+    if(input.ownerDocument!==doc)doc.body.appendChild(input);
+    input.click();
+  };
+  let popoutWatch=0,closing=false;
+  const views=new Map(), toolbars=new Map(), splitHandles=new Map(), resizeHandles=new Map();
+  let state=M.reset(), positions=new Map(), area=M.rect(0,0,1,1), frame=0, gesture=null, candidate=null;
+  let previousMainSize='', initialLayout=true;
+
+  function make(tag,cls='',text=''){
+    const node=document.createElement(tag);
+    if(cls)node.className=cls;
+    if(text)node.textContent=text;
+    return node;
+  }
+  function button(text,action,tip=text){
+    const node=make('button','',text);
+    node.type='button';
+    node.dataset.dockAction=action;
+    node.title=tip;
+    return node;
+  }
+  function setRect(node,r,z=null){
+    // No repeated style writes for unchanged geometry. The media stage is
+    // never torn down when panels move, and drag updates are RAF-coalesced.
+    const key=[r.x,r.y,r.w,r.h].map(Math.round).join(':');
+    if(node.dataset.kpRect!==key){
+      node.dataset.kpRect=key;
+      Object.assign(node.style,{left:Math.round(r.x)+'px',top:Math.round(r.y)+'px',
+        width:Math.round(r.w)+'px',height:Math.round(r.h)+'px'});
+    }
+    if(z!==null&&node.style.zIndex!==String(z))node.style.zIndex=String(z);
+  }
+  function measure(){
+    return M.rect(0,0,Math.max(1,workspace.clientWidth),Math.max(1,workspace.clientHeight));
+  }
+  function local(event){
+    const r=workspace.getBoundingClientRect();
+    return{x:event.clientX-r.left,y:event.clientY-r.top};
+  }
+  function defaultRect(panel,near){
+    const isFx=panel==='visualPanel'||panel==='audioFxPanel';
+    const w=isFx?420:380,h=panel==='queuePanel'?530:panel==='audioPanel'?390:540;
+    const x=near?near.x-Math.min(95,w*.28):Math.max(12,area.w-w-28);
+    const y=near?near.y-14:Math.max(12,Math.min(54,area.h-h-12));
+    return M.fitRect({x,y,w,h},area);
+  }
+  function groupTitle(id){
+    const g=state.groups[id];
+    return g.tabs.includes('visualPanel')&&g.tabs.includes('audioFxPanel')
+      ?'Effects rack':TITLES[g.active]||'Panel';
+  }
+  function stopControlKeys(node){
+    node.addEventListener('keydown',event=>{
+      if(event.target.closest('button,input,select,textarea,[role="slider"]'))event.stopPropagation();
+    });
+  }
+
+  // Home retains the original nav, appearance, and numeric shortcuts.
+  // The title row is the only addition when a panel is docked at home.
+  for(const [id,panel] of original){
+    panel.classList.remove('tabPanel','active');
+    panel.classList.add('kp-live-panel');
+    const toolbar=make('div','kp-home-toolbar');
+    const title=make('strong','kp-drag-handle',TITLES[id]);
+    title.title='Drag to detach or dock this panel';
+    const actions=make('div','kp-actions');
+    const detach=button('Undock ↗','undock','Float this panel inside the player');
+    actions.appendChild(detach);
+    if(id==='visualPanel'||id==='audioFxPanel'){
+      const both=button('Undock both FX','both','Float Visual FX and Audio FX side by side');
+      actions.appendChild(both);
+      both.addEventListener('click',()=>{
+        const r=M.fitRect({x:Math.max(10,area.w-770),y:35,w:750,h:570},area);
+        M.detachBoth(state,r); sync();
+      });
+    }
+    toolbar.appendChild(title);toolbar.appendChild(actions);panel.prepend(toolbar);
+    toolbars.set(id,toolbar);
+    detach.addEventListener('click',()=>{M.detachPanel(state,id,defaultRect(id));sync();});
+    title.addEventListener('pointerdown',event=>startPanelDrag(event,id));
+    stopControlKeys(panel);
+  }
+
+  function createView(id){
+    const node=make('section','kp-group');
+    node.dataset.group=id;
+    const header=make('header','kp-group-header');
+    const title=make('strong','kp-drag-handle');
+    title.title='Drag panel to move or snap';
+    const actions=make('div','kp-actions');
+    const dock=button('Dock','toggle','Toggle docked / floating');
+    const outside=button('Detach ↗','outside','Open this panel in a separate desktop window');
+    const extract=button('Undock tab','extract','Float only the active tab');
+    const close=button('×','close','Return controls to the sidebar');
+    close.setAttribute('aria-label','Return panel to sidebar');
+    actions.appendChild(extract);actions.appendChild(outside);actions.appendChild(dock);actions.appendChild(close);
+    header.appendChild(title);header.appendChild(actions);
+    const nav=make('nav','kp-group-tabs');
+    nav.setAttribute('role','tablist');
+    const body=make('div','kp-group-content');
+    node.appendChild(header);node.appendChild(nav);node.appendChild(body);
+    workspace.appendChild(node);
+    const view={node,header,title,nav,body,dock,extract,outside,tabKey:''};
+    views.set(id,view);
+    header.addEventListener('pointerdown',event=>{
+      if(!popouts.has(M.container(state,id)?.floating?.id))startGroupDrag(event,id);
+    });
+    outside.addEventListener('click',()=>{
+      let f=M.container(state,id)?.floating;
+      if(f&&popouts.has(f.id)){returnInside(f.id);return;}
+      if(!f){
+        const r=M.fitRect(positions.get(id)?.rect||defaultRect(state.groups[id].active),area);
+        f=M.detachGroup(state,id,r)?.floating;
+        sync();
+      }
+      if(f)openPopout(f);
+    });
+    dock.addEventListener('click',()=>{
+      const where=M.container(state,id);
+      if(where?.floating)M.dock(state,id);
+      else M.detachGroup(state,id,M.fitRect(positions.get(id)?.rect||defaultRect(state.groups[id].active),area));
+      sync();
+    });
+    extract.addEventListener('click',()=>{const panel=state.groups[id]?.active;if(panel){M.detachPanel(state,panel,defaultRect(panel));sync();}});
+    close.addEventListener('click',()=>{M.returnHome(state,id);selectPanel(state.groups[M.HOME].active);sync();});
+    node.addEventListener('pointerdown',()=>{
+      const f=M.container(state,id)?.floating;
+      if(f&&!gesture){M.raise(state,f);schedule();}
+    });
+    stopControlKeys(node);
+    return view;
+  }
+
+  // OS-managed popouts are deliberately separate from the docking system.
+  // They have normal browser window controls and never open automatically.
+  function popupSize(entry){
+    return {w:Math.max(1,entry.child.innerWidth||entry.host.clientWidth),
+      h:Math.max(1,entry.child.innerHeight||entry.host.clientHeight)};
+  }
+  function popupTitle(floating){
+    const ids=M.leaves(floating.tree);
+    const panels=ids.flatMap(id=>state.groups[id]?.tabs||[]);
+    if(panels.includes('visualPanel')&&panels.includes('audioFxPanel'))return 'Effects rack';
+    return ids.length===1?groupTitle(ids[0]):ids.map(groupTitle).join(' / ');
+  }
+  function closePopout(entry,closeWindow=true){
+    if(popouts.get(entry.id)!==entry)return;
+    // Return every live node before closing the child. The model continues
+    // to describe the exact same internal cluster, even on an OS close.
+    popouts.delete(entry.id);
+    for(const node of [...entry.host.children])workspace.appendChild(node);
+    for(const input of fileInputs.values()){
+      if(input.ownerDocument===entry.doc)document.body.appendChild(input);
+    }
+    clearTimeout(entry.statusTimer);
+    if(closeWindow&&!entry.child.closed)try{entry.child.close();}catch(_){}
+    if(!popouts.size&&popoutWatch){clearInterval(popoutWatch);popoutWatch=0;}
+  }
+  function returnInside(id,closeWindow=true){
+    const entry=popouts.get(id);if(!entry)return;
+    closePopout(entry,closeWindow);
+    if(!closing){sync();if(!popouts.size)positionLayout();}
+  }
+  function closeAllPopouts(){
+    for(const entry of [...popouts.values()])closePopout(entry);
+  }
+  function openPopout(floating){
+    if(closing)return false;
+    const existing=popouts.get(floating.id);
+    if(existing){try{existing.child.focus();}catch(_){}return true;}
+    const r=floating.rect;
+    const width=Math.round(Math.max(320,r.w)),height=Math.round(Math.max(260,r.h));
+    let child;
+    try{
+      // Do not clip or reshape an OS-managed browser window. Its real title
+      // bar handles multi-monitor movement, minimize, maximize and close.
+      child=window.open('','_blank','popup=yes,resizable=yes,scrollbars=yes,width='+width+',height='+height);
+    }catch(_){child=null;}
+    if(!child){say('The browser blocked Detach. Allow pop-ups for KobolPlayer and try again.');return false;}
+    let entry;
+    try{
+      const doc=child.document;
+      doc.title='KobolPlayer — '+popupTitle(floating);
+      doc.documentElement.lang='en';
+      const meta=doc.createElement('meta');meta.name='viewport';meta.content='width=device-width, initial-scale=1';
+      doc.head.appendChild(meta);
+      for(const style of document.head.querySelectorAll('style'))doc.head.appendChild(doc.importNode(style,true));
+      doc.body.className='kp-desktop-body';
+      const host=doc.createElement('div');host.className='kp-workspace kp-external-host';
+      const status=doc.createElement('div');status.className='kp-popup-status';status.hidden=true;
+      status.setAttribute('role','status');status.setAttribute('aria-live','polite');
+      doc.body.replaceChildren(host,status);
+      entry={id:floating.id,child,doc,host,status,statusTimer:0};
+      popouts.set(floating.id,entry);
+      // This event also covers closing the browser's own title bar. A single
+      // fallback timer runs only while there are actual desktop windows.
+      child.addEventListener('pagehide',()=>{if(popouts.get(entry.id)===entry)returnInside(entry.id,false);},{once:true});
+      child.addEventListener('resize',()=>{if(popouts.get(entry.id)===entry)positionLayout();});
+      // A file dropped on a detached Queue should be treated just as a file
+      // dropped on the player, not navigate the popup away from its controls.
+      child.addEventListener('dragover',event=>{if(event.dataTransfer?.types?.includes('Files'))event.preventDefault();});
+      child.addEventListener('drop',event=>{
+        if(!event.dataTransfer?.types?.includes('Files'))return;
+        event.preventDefault();
+        const f=state.floats.find(item=>item.id===entry.id);
+        if(f&&M.leaves(f.tree).some(id=>state.groups[id]?.tabs.includes('queuePanel')))handleDroppedFiles(event.dataTransfer.files);
+      });
+      if(!popoutWatch)popoutWatch=setInterval(()=>{
+        for(const popup of [...popouts.values()])if(popup.child.closed)returnInside(popup.id,false);
+      },400);
+      sync();
+      try{child.focus();}catch(_){}
+      return true;
+    }catch(error){
+      if(entry)closePopout(entry);
+      else try{child.close();}catch(_){}
+      sync();say('Could not detach panel: '+error.message);return false;
+    }
+  }
+  window.addEventListener('pagehide',()=>{closing=true;closeAllPopouts();},{once:true});
+  const report=say;
+  say=message=>{
+    report(message);
+    for(const entry of popouts.values()){
+      if(entry.child.closed||!entry.doc.hasFocus())continue;
+      entry.status.textContent=String(message);entry.status.hidden=false;
+      clearTimeout(entry.statusTimer);
+      entry.statusTimer=setTimeout(()=>{entry.status.hidden=true;},6500);
+    }
+  };
+
+  function sync(){
+    // Reparent only when membership changes. Playback, effects, queue and
+    // form state have one persistent DOM identity.
+    for(const [id,g] of Object.entries(state.groups)){
+      const view=id===M.HOME?null:views.get(id)||createView(id);
+      const target=view?view.body:panelBody;
+      for(const panelId of g.tabs){
+        const panel=original.get(panelId);
+        if(panel.parentNode!==target)target.appendChild(panel);
+        panel.hidden=g.active!==panelId;
+        toolbars.get(panelId).hidden=id!==M.HOME;
+      }
+      if(!view)continue;
+      view.title.textContent=groupTitle(id);
+      const floating=!!M.container(state,id)?.floating;
+      view.dock.textContent=floating?'Dock':'Undock';
+      const external=floating&&popouts.has(M.container(state,id).floating.id);
+      view.node.classList.toggle('kp-os-detached',!!external);
+      view.title.title=external?'Use the window title bar to move on the desktop':'Drag panel to move or snap';
+      view.outside.textContent=external?'Inside ↙':'Detach ↗';
+      view.outside.title=external?'Return to the internal floating workspace':'Move to the desktop or another monitor';
+      view.extract.hidden=external||g.tabs.length<2;
+      const key=g.tabs.join(',');
+      if(view.tabKey!==key){
+        view.tabKey=key;
+        view.nav.replaceChildren();
+        for(const panelId of g.tabs){
+          const tab=button(TITLES[panelId],'select');
+          tab.dataset.panel=panelId;
+          tab.setAttribute('role','tab');
+          tab.addEventListener('click',()=>selectPanel(panelId));
+          view.nav.appendChild(tab);
+        }
+      }
+      view.nav.hidden=g.tabs.length<2;
+      for(const tab of view.nav.children){
+        const selected=tab.dataset.panel===g.active;
+        tab.classList.toggle('on',selected);
+        tab.setAttribute('aria-selected',String(selected));
+      }
+    }
+    for(const [id,view] of [...views]){
+      if(!state.groups[id]){view.node.remove();views.delete(id);}
+    }
+    for(const [id,tab] of nativeTabs){
+      const home=M.findPanel(state,id)===M.HOME;
+      const active=home&&state.groups[M.HOME].active===id;
+      tab.classList.toggle('on',active);
+      tab.classList.toggle('kp-away-tab',!home);
+      tab.setAttribute('aria-selected',String(active));
+      tab.title=home?TITLES[id]:'Show '+TITLES[id]+' in its current panel';
+    }
+    for(const [id,entry] of [...popouts])if(!state.floats.some(f=>f.id===id))closePopout(entry);
+    schedule();
+    if(popouts.size)positionLayout();
+  }
+
+  function selectPanel(panel){
+    const id=M.select(state,panel);
+    if(!id)return;
+    const f=M.container(state,id)?.floating;
+    if(f){M.raise(state,f);try{popouts.get(f.id)?.child.focus();}catch(_){}}
+    // Clicking a tab never creates a float; it merely selects/focuses the
+    // panel at its current docking location.
+    sync();
+  }
+  window.kobolDockSelect=selectPanel;
+
+  function schedule(){
+    if(!frame)frame=requestAnimationFrame(()=>{frame=0;positionLayout();});
+  }
+  function updateHandle(map,key,cls,r,z,handler,host=workspace){
+    let node=map.get(key);
+    if(!node){
+      node=make('div',cls);
+      workspace.appendChild(node);
+      node.addEventListener('pointerdown',event=>node.kpStart(event));
+      map.set(key,node);
+    }
+    if(node.parentNode!==host)host.appendChild(node);
+    node.kpStart=handler;
+    setRect(node,r,z);
+    return node;
+  }
+  function trimHandles(map,used){
+    for(const [key,node] of map)if(!used.has(key)){node.remove();map.delete(key);}
+  }
+
+  function positionLayout(){
+    area=measure();
+    if(initialLayout&&area.w>20){
+      initialLayout=false;
+      // Match the original fixed-width sidebar at startup.
+      const w=area.w<1180?320:370;
+      if(state.root.type==='split')state.root.ratio=Math.max(.35,Math.min(.85,1-w/area.w));
+    }
+    positions=new Map();
+    const usedSplits=new Set(),usedResizes=new Set();
+    const hidden=app.classList.contains('nos')?M.HOME:null;
+
+    function paint(tree,rect,floating,z,hide=null,host=workspace){
+      const result=M.geometry(tree,rect,hide);
+      for(const item of result.leaves){
+        const node=item.id===M.MAIN?main:item.id===M.HOME?side:views.get(item.id)?.node;
+        if(!node)continue;
+        if(node.parentNode!==host)host.appendChild(node);
+        if(host===workspace)positions.set(item.id,{...item,floating,z});
+        setRect(node,item.rect,z);
+        node.classList.toggle('kp-floating',!!floating);
+      }
+      for(const item of host===workspace?result.splits:[]){
+        const key=(floating?.id||'root')+':'+item.path;
+        usedSplits.add(key);
+        const handle=updateHandle(splitHandles,key,'kp-split-handle',item.rect,z+1,event=>startSplitResize(event,item),host);
+        handle.style.cursor=item.node.axis==='x'?'col-resize':'row-resize';
+      }
+    }
+    paint(state.root,area,null,1,hidden);
+    side.classList.toggle('kp-home-hidden',!positions.has(M.HOME));
+    for(const [index,floating] of state.floats.entries()){
+      const popup=popouts.get(floating.id);
+      if(popup&&popup.child.closed){returnInside(popup.id,false);return;}
+      if(popup&&!popup.child.closed){
+        // The external cluster uses its own viewport and the same split tree.
+        const title='KobolPlayer — '+popupTitle(floating);
+        if(popup.doc.title!==title)popup.doc.title=title;
+        const box=popupSize(popup);
+        paint(floating.tree,M.rect(0,0,box.w,box.h),floating,2,null,popup.host);
+        continue;
+      }
+      floating.rect=M.fitRect(floating.rect,area);
+      const z=20+index*4;
+      paint(floating.tree,floating.rect,floating,z);
+      usedResizes.add(floating.id);
+      const r=floating.rect;
+      updateHandle(resizeHandles,floating.id,'kp-float-resize',M.rect(r.x+r.w-15,r.y+r.h-15,15,15),z+2,
+        event=>startFloatResize(event,floating));
+    }
+    trimHandles(splitHandles,usedSplits);
+    trimHandles(resizeHandles,usedResizes);
+    const mainRect=positions.get(M.MAIN)?.rect;
+    const size=mainRect?Math.round(mainRect.w)+':'+Math.round(mainRect.h):'';
+    if(size!==previousMainSize){
+      previousMainSize=size;
+      if(!immersiveFullscreen&&!document.fullscreenElement)applyCanvasGeometry();
+    }
+    if(gesture?.kind==='drag'&&gesture.started)updatePreview(gesture.point,gesture.alt);
+  }
+
+  function capture(event,g){
+    if(event.button!==0||gesture)return false;
+    event.preventDefault();
+    event.stopPropagation();
+    gesture={...g,pointer:event.pointerId,start:local(event),point:local(event),alt:event.altKey,before:M.clone(state)};
+    try{workspace.setPointerCapture(event.pointerId);}catch(_){}
+    workspace.classList.add('kp-interacting');
+    return true;
+  }
+  function startPanelDrag(event,panel){
+    capture(event,{kind:'drag',panel,group:null,started:false});
+  }
+  function startGroupDrag(event,id){
+    if(event.target.closest('button,input,select,textarea'))return;
+    const f=M.container(state,id)?.floating;if(f){M.raise(state,f);schedule();}
+    capture(event,{kind:'drag',panel:null,group:id,started:false});
+  }
+  function startSplitResize(event,item){
+    capture(event,{kind:'split',item,ratio:item.node.ratio});
+  }
+  function startFloatResize(event,floating){
+    M.raise(state,floating);
+    capture(event,{kind:'resize',floating,rect:{...floating.rect}});
+    schedule();
+  }
+  function beginDrag(g,point){
+    const old=g.group?positions.get(g.group)?.rect:null;
+    const rect=g.panel?defaultRect(g.panel,g.start):M.fitRect(old||defaultRect(state.groups[g.group].active,g.start),area);
+    const result=g.panel?M.detachPanel(state,g.panel,rect):M.detachGroup(state,g.group,rect);
+    if(!result)return false;
+    g.group=result.id;g.floating=result.floating;g.started=true;
+    const r=result.floating.rect;
+    g.dx=g.panel?Math.min(95,r.w*.28):Math.max(8,Math.min(r.w-8,g.start.x-r.x));
+    g.dy=g.panel?14:Math.max(6,Math.min(20,g.start.y-r.y));
+    M.raise(state,g.floating);
+    sync();
+    return true;
+  }
+
+  function updatePreview(point,alt){
+    const g=gesture;
+    if(!g||!g.started||alt){candidate=null;preview.hidden=true;return;}
+    const targets=[...positions.values()]
+      .filter(item=>item.id!==g.group&&item.floating!==g.floating)
+      .sort((a,b)=>b.z-a.z);
+    candidate=M.snap(point,area,targets,alt,g.floating.rect);
+    preview.hidden=!candidate;
+    if(candidate){setRect(preview,candidate.preview,100);preview.dataset.edge=candidate.edge;}
+  }
+
+  workspace.addEventListener('pointermove',event=>{
+    const g=gesture;
+    if(!g||event.pointerId!==g.pointer)return;
+    const point=local(event);
+    g.point=point;g.alt=event.altKey;
+    if(g.kind==='drag'){
+      if(!g.started&&Math.hypot(point.x-g.start.x,point.y-g.start.y)<5)return;
+      if(!g.started&&!beginDrag(g,point))return;
+      g.floating.rect=M.fitRect({...g.floating.rect,x:point.x-g.dx,y:point.y-g.dy},area);
+      updatePreview(point,g.alt);
+    }else if(g.kind==='split'){
+      const {node,area:r}=g.item,x=node.axis==='x';
+      const span=Math.max(1,(x?r.w:r.h)-M.GAP);
+      node.ratio=Math.max(.12,Math.min(.88,g.ratio+(x?point.x-g.start.x:point.y-g.start.y)/span));
+    }else{
+      const r=g.rect;
+      g.floating.rect=M.fitRect({...r,w:Math.min(area.w-r.x,r.w+point.x-g.start.x),h:Math.min(area.h-r.y,r.h+point.y-g.start.y)},area);
+    }
+    schedule();
+  });
+  function endGesture(event,cancel=false){
+    const g=gesture;
+    if(!g||event&&event.pointerId!==g.pointer)return;
+    gesture=null;
+    if(cancel)state=g.before;
+    else if(g.kind==='drag'&&g.started){
+      const point=event?local(event):g.point;
+      const alt=event?event.altKey:g.alt;
+      const targets=[...positions.values()].filter(item=>item.id!==g.group&&item.floating!==g.floating).sort((a,b)=>b.z-a.z);
+      const drop=M.snap(point,area,targets,alt,g.floating.rect);
+      if(drop)M.attach(state,g.group,drop.target,drop.edge);
+    }
+    candidate=null;preview.hidden=true;
+    workspace.classList.remove('kp-interacting');
+    try{if(workspace.hasPointerCapture(g.pointer))workspace.releasePointerCapture(g.pointer);}catch(_){}
+    sync();
+  }
+  workspace.addEventListener('pointerup',event=>endGesture(event));
+  workspace.addEventListener('pointercancel',event=>endGesture(event,true));
+  workspace.addEventListener('lostpointercapture',event=>endGesture(event,true));
+  document.addEventListener('keydown',event=>{
+    if(!gesture)return;
+    if(event.key==='Alt'){gesture.alt=true;updatePreview(gesture.point,true);event.preventDefault();}
+    if(event.key==='Escape'){event.preventDefault();event.stopImmediatePropagation();endGesture(null,true);}
+  },true);
+  document.addEventListener('keyup',event=>{
+    if(gesture&&event.key==='Alt'){gesture.alt=false;updatePreview(gesture.point,false);}
+  },true);
+
+  // Docking is session-only. No layout snapshots or persistent startup state.
+  // One observer and one frame callback for internal docking; the optional
+  // close check runs only while an actual desktop window exists.
+  new ResizeObserver(schedule).observe(workspace);
+  new MutationObserver(schedule).observe(app,{attributes:true,attributeFilter:['class']});
+  document.addEventListener('fullscreenchange',schedule);
+  sync();
+})();
+
 </script>
 </body>
 </html>
